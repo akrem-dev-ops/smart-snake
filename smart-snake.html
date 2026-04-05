@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Smart Snake — by Akrem Chikhaoui</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --brown-dark:#3d1f0a;
+  --brown-mid:#6b3a1f;
+  --brown-light:#8b5230;
+  --orange-dark:#c97a2a;
+  --orange-light:#e8a03a;
+  --orange-lighter:#d4922e;
+  --gold:#f5c97a;
+  --gold-light:#ffe0a0;
+  --white:#fff;
+  --red:#cc2200;
+  --blue-snake:#4a90d9;
+  --blue-body:#2a6cb5;
+}
+html,body{width:100%;height:100%;background:#1a0a00;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.app{display:flex;flex-direction:column;align-items:center;gap:0;user-select:none}
+
+/* TOP BAR */
+.topbar{
+  width:580px;background:var(--brown-mid);
+  border-radius:14px 14px 0 0;
+  padding:8px 18px;
+  display:flex;align-items:center;justify-content:space-between;
+  border:3px solid var(--brown-dark);border-bottom:none;
+  box-shadow:0 -2px 0 rgba(255,255,255,0.08) inset;
+}
+.tb-group{display:flex;align-items:center;gap:10px}
+.tb-stat{display:flex;align-items:center;gap:6px;font-family:'Fredoka One',cursive;font-size:22px;color:#fff}
+.tb-icon{font-size:24px;line-height:1}
+.tb-controls{display:flex;align-items:center;gap:6px}
+.icon-btn{
+  background:rgba(255,255,255,0.1);border:1.5px solid rgba(255,255,255,0.2);
+  border-radius:8px;width:34px;height:34px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+  transition:background 0.15s;color:#fff;
+}
+.icon-btn:hover{background:rgba(255,255,255,0.22)}
+
+/* BOARD */
+.board-outer{
+  width:580px;background:var(--brown-dark);
+  border:3px solid var(--brown-dark);border-top:none;border-bottom:none;
+  position:relative;
+}
+canvas{display:block}
+
+/* BOTTOM BAR */
+.bottombar{
+  width:580px;background:var(--brown-mid);
+  border-radius:0 0 14px 14px;
+  padding:6px 18px;
+  display:flex;align-items:center;justify-content:space-between;
+  border:3px solid var(--brown-dark);border-top:2px solid rgba(0,0,0,0.3);
+  font-family:'Nunito',sans-serif;font-size:12px;color:var(--gold);
+  font-weight:700;letter-spacing:0.5px;
+}
+.level-badge{
+  background:var(--brown-dark);border:1.5px solid var(--gold);
+  border-radius:20px;padding:2px 10px;font-size:11px;color:var(--gold);
+  font-family:'Nunito',sans-serif;font-weight:800;
+}
+
+/* OVERLAY */
+.overlay{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:rgba(0,0,0,0.6);
+  z-index:10;
+}
+.modal{
+  background:var(--brown-mid);
+  border:3px solid var(--gold);
+  border-radius:18px;padding:28px 36px;text-align:center;
+  min-width:280px;max-width:360px;
+  box-shadow:0 8px 32px rgba(0,0,0,0.6);
+  animation:popIn 0.25s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes popIn{from{transform:scale(0.7);opacity:0}to{transform:scale(1);opacity:1}}
+.modal h2{font-family:'Fredoka One',cursive;font-size:30px;color:var(--gold);margin-bottom:6px}
+.modal p{font-family:'Nunito',sans-serif;font-size:14px;color:#f5d99a;margin-bottom:18px;line-height:1.5}
+.modal .stats-row{display:flex;gap:12px;justify-content:center;margin-bottom:18px}
+.modal .stat-pill{
+  background:var(--brown-dark);border:1.5px solid var(--gold);
+  border-radius:10px;padding:6px 14px;
+  font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;color:var(--gold-light);
+}
+.modal .stat-pill span{display:block;font-size:10px;color:#c4956a;font-weight:700;margin-bottom:2px;text-transform:uppercase;letter-spacing:1px}
+.play-btn{
+  background:var(--gold);border:none;border-radius:10px;
+  padding:11px 32px;font-size:15px;font-weight:900;
+  color:var(--brown-dark);cursor:pointer;font-family:'Nunito',sans-serif;
+  transition:background 0.15s,transform 0.1s;
+  display:inline-block;
+}
+.play-btn:hover{background:var(--gold-light);transform:scale(1.04)}
+.play-btn:active{transform:scale(0.97)}
+
+/* ABOUT modal */
+.about-panel{
+  display:none;position:absolute;inset:0;
+  background:rgba(0,0,0,0.7);z-index:20;
+  align-items:center;justify-content:center;
+}
+.about-panel.open{display:flex}
+.about-box{
+  background:var(--brown-mid);border:3px solid var(--gold);
+  border-radius:18px;padding:28px 32px;max-width:340px;
+  font-family:'Nunito',sans-serif;color:#f5d99a;
+  animation:popIn 0.2s ease;
+}
+.about-box h3{font-family:'Fredoka One',cursive;font-size:24px;color:var(--gold);margin-bottom:12px}
+.about-box .ab-row{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px;font-size:13px;line-height:1.4}
+.about-box .ab-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+.about-box .dev-tag{
+  margin-top:16px;padding-top:14px;border-top:1px solid rgba(245,201,122,0.2);
+  text-align:center;font-size:12px;color:#c4956a;
+}
+.about-box .dev-tag strong{color:var(--gold);font-size:14px}
+.about-box .gh-link{
+  display:inline-block;margin-top:8px;padding:5px 14px;
+  background:var(--brown-dark);border:1.5px solid var(--gold);
+  border-radius:8px;color:var(--gold);font-size:12px;font-weight:700;
+  text-decoration:none;
+}
+.close-btn{
+  display:block;width:100%;margin-top:16px;padding:9px;
+  background:var(--gold);border:none;border-radius:8px;
+  color:var(--brown-dark);font-size:13px;font-weight:900;
+  cursor:pointer;font-family:'Nunito',sans-serif;
+}
+
+/* SETTINGS panel */
+.settings-panel{
+  display:none;position:absolute;inset:0;
+  background:rgba(0,0,0,0.7);z-index:20;
+  align-items:center;justify-content:center;
+}
+.settings-panel.open{display:flex}
+.settings-box{
+  background:var(--brown-mid);border:3px solid var(--gold);
+  border-radius:18px;padding:24px 28px;width:300px;
+  font-family:'Nunito',sans-serif;
+  animation:popIn 0.2s ease;
+}
+.settings-box h3{font-family:'Fredoka One',cursive;font-size:22px;color:var(--gold);margin-bottom:16px;text-align:center}
+.s-row{margin-bottom:14px}
+.s-row label{display:block;font-size:11px;color:#c4956a;font-weight:800;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.s-row input[type=range]{width:100%;accent-color:var(--gold);cursor:pointer}
+.s-row .val-row{display:flex;justify-content:space-between;font-size:12px;color:#f5d99a;margin-top:2px}
+.s-row .fruit-grid{display:flex;gap:6px;flex-wrap:wrap}
+.fruit-opt{
+  width:36px;height:36px;border-radius:8px;border:2px solid transparent;
+  background:var(--brown-dark);display:flex;align-items:center;justify-content:center;
+  font-size:20px;cursor:pointer;transition:border-color 0.15s;
+}
+.fruit-opt.active{border-color:var(--gold)}
+.toggle-row{display:flex;align-items:center;justify-content:space-between}
+.toggle{
+  width:42px;height:22px;background:var(--brown-dark);border-radius:11px;
+  position:relative;cursor:pointer;border:1.5px solid rgba(255,255,255,0.15);
+  transition:background 0.2s;
+}
+.toggle.on{background:#4caf50}
+.toggle::after{
+  content:'';position:absolute;top:2px;left:2px;
+  width:16px;height:16px;border-radius:50%;background:#fff;
+  transition:left 0.2s;
+}
+.toggle.on::after{left:22px}
+
+/* FRUIT COMBO flash */
+.combo-flash{
+  position:absolute;top:10px;left:50%;transform:translateX(-50%);
+  background:var(--gold);color:var(--brown-dark);
+  font-family:'Fredoka One',cursive;font-size:18px;
+  padding:4px 16px;border-radius:20px;
+  opacity:0;pointer-events:none;z-index:5;
+  transition:opacity 0.2s;
+}
+.combo-flash.show{opacity:1}
+
+/* PROGRESS BAR */
+.prog-bar-wrap{width:100%;height:5px;background:var(--brown-dark);position:relative}
+.prog-bar{height:5px;background:var(--gold);transition:width 0.3s;width:0%}
+
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="tb-group">
+      <div class="tb-stat"><span class="tb-icon" id="fruitIconTop">🍎</span><span id="scoreEl">0</span></div>
+      <div class="tb-stat" style="margin-left:14px">🏆 <span id="hiEl">0</span></div>
+    </div>
+    <div class="tb-group">
+      <div class="tb-stat" style="font-size:14px;color:var(--gold)">LEN <span id="lenEl" style="color:#fff">3</span></div>
+    </div>
+    <div class="tb-controls">
+      <button class="icon-btn" id="muteBtn" title="Toggle sound" onclick="toggleMute()">🔊</button>
+      <button class="icon-btn" title="Settings" onclick="openSettings()">⚙️</button>
+      <button class="icon-btn" title="About" onclick="openAbout()">ℹ️</button>
+    </div>
+  </div>
+
+  <div class="prog-bar-wrap"><div class="prog-bar" id="progBar"></div></div>
+
+  <div class="board-outer" id="boardOuter">
+    <canvas id="c"></canvas>
+    <div class="combo-flash" id="comboFlash"></div>
+
+    <!-- OVERLAY -->
+    <div class="overlay" id="overlay">
+      <div class="modal">
+        <div style="font-size:48px;line-height:1;margin-bottom:8px">🐍</div>
+        <h2>Smart Snake</h2>
+        <p>The AI plays itself — collects fruit, avoids walls & its own tail. Only loses when it reaches <strong>MAX</strong> length!</p>
+        <div class="stats-row" id="startStats" style="display:none">
+          <div class="stat-pill"><span>Score</span><span id="ovScore">0</span></div>
+          <div class="stat-pill"><span>Length</span><span id="ovLen">3</span></div>
+          <div class="stat-pill"><span>Best</span><span id="ovBest">0</span></div>
+        </div>
+        <button class="play-btn" onclick="startGame()">▶ Start Game</button>
+      </div>
+    </div>
+
+    <!-- ABOUT -->
+    <div class="about-panel" id="aboutPanel">
+      <div class="about-box">
+        <h3>🐍 Smart Snake</h3>
+        <div class="ab-row"><span class="ab-icon">🤖</span><span>AI-powered snake using flood-fill + lookahead pathfinding. Never loses unless it fills the board!</span></div>
+        <div class="ab-row"><span class="ab-icon">🍎</span><span>Rotating fruit system — each fruit has a unique point value. Higher fruits = bigger rewards!</span></div>
+        <div class="ab-row"><span class="ab-icon">⚡</span><span>Adjust speed, fruit count, and enable grid overlay in Settings.</span></div>
+        <div class="ab-row"><span class="ab-icon">🏆</span><span>High score saved in your browser. Can you reach MAX?</span></div>
+        <div class="dev-tag">
+          <div>Developed by</div>
+          <strong>Akrem Chikhaoui</strong>
+          <div style="margin-top:6px">
+            <a class="gh-link" href="https://github.com/akrem-dev-ops/smart-snake" target="_blank">⭐ smart-snake on GitHub</a>
+          </div>
+        </div>
+        <button class="close-btn" onclick="closeAbout()">Close</button>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="settings-panel" id="settingsPanel">
+      <div class="settings-box">
+        <h3>⚙️ Settings</h3>
+        <div class="s-row">
+          <label>Fruit Count</label>
+          <input type="range" id="sFruitCount" min="1" max="8" value="1" step="1" oninput="updateSettings()"/>
+          <div class="val-row"><span>1</span><span id="sFruitVal">1</span><span>8</span></div>
+        </div>
+        <div class="s-row">
+          <label>Speed</label>
+          <input type="range" id="sSpeed" min="1" max="10" value="5" step="1" oninput="updateSettings()"/>
+          <div class="val-row"><span>Slow</span><span id="sSpeedVal">5</span><span>Fast</span></div>
+        </div>
+        <div class="s-row">
+          <label>Fruit Mode</label>
+          <div class="fruit-grid" id="fruitModeGrid">
+            <div class="fruit-opt active" data-mode="rotating" title="Rotating fruits">🔄</div>
+            <div class="fruit-opt" data-mode="apple" title="Only apples">🍎</div>
+            <div class="fruit-opt" data-mode="random" title="Random each time">🎲</div>
+          </div>
+        </div>
+        <div class="s-row">
+          <label>Show Grid</label>
+          <div class="toggle-row">
+            <span style="font-size:13px;color:#f5d99a">Grid overlay</span>
+            <div class="toggle" id="gridToggle" onclick="toggleGrid()"></div>
+          </div>
+        </div>
+        <div class="s-row">
+          <label>Snake Color</label>
+          <div class="fruit-grid" id="snakeColorGrid">
+            <div class="fruit-opt active" data-color="blue" style="background:#2a5ca8">🔵</div>
+            <div class="fruit-opt" data-color="green" style="background:#2a7a3a">🟢</div>
+            <div class="fruit-opt" data-color="purple" style="background:#6a2a8a">🟣</div>
+            <div class="fruit-opt" data-color="red" style="background:#8a2a2a">🔴</div>
+          </div>
+        </div>
+        <button class="close-btn" onclick="closeSettings()">Save & Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottombar">
+    <span id="levelLabel">Level 1</span>
+    <span style="font-size:11px;color:#c4956a">Smart Snake v1.0</span>
+    <span class="level-badge" id="maxLabel">MAX: —</span>
+  </div>
+</div>
+
+<script>
+const COLS=29,ROWS=22,CELL=20;
+const W=COLS*CELL,H=ROWS*CELL;
+const canvas=document.getElementById('c');
+canvas.width=W;canvas.height=H;
+const ctx=canvas.getContext('2d');
+document.getElementById('boardOuter').style.width=W+'px';
+document.querySelector('.topbar').style.width=W+'px';
+document.querySelector('.bottombar').style.width=W+'px';
+document.querySelector('.prog-bar-wrap').style.width=W+'px';
+
+const FRUITS=[
+  {emoji:'🍎',pts:1,color:'#cc2200',shine:'#ff4422'},
+  {emoji:'🍊',pts:2,color:'#e06b00',shine:'#ff9a2a'},
+  {emoji:'🍋',pts:3,color:'#d4c000',shine:'#f0e040'},
+  {emoji:'🍇',pts:5,color:'#7b2fa0',shine:'#b060d0'},
+  {emoji:'🍓',pts:4,color:'#cc1133',shine:'#ff4466'},
+  {emoji:'🫐',pts:6,color:'#2255aa',shine:'#4488dd'},
+  {emoji:'🍑',pts:3,color:'#e07040',shine:'#f09060'},
+  {emoji:'🥝',pts:4,color:'#4a8a20',shine:'#7acc40'},
+  {emoji:'🍒',pts:7,color:'#aa1100',shine:'#ee2200'},
+  {emoji:'🍍',pts:8,color:'#c4a000',shine:'#f0d020'},
+];
+
+const SNAKE_COLORS={
+  blue:{head:'#4a90d9',body:'#2a6cb5',outline:'rgba(255,255,255,0.25)'},
+  green:{head:'#4ab050',body:'#2a8030',outline:'rgba(255,255,255,0.2)'},
+  purple:{head:'#9a60d9',body:'#6a30a5',outline:'rgba(255,255,255,0.2)'},
+  red:{head:'#d94040',body:'#a52020',outline:'rgba(255,255,255,0.2)'},
+};
+
+let snake,dir,nextDir,apples,score,hiScore,running,gameOver,animId,lastTime,muted;
+let speedLevel=5,fruitCount=1,fruitMode='rotating',showGrid=false,snakeColor='blue';
+let fruitIndex=0,comboTimer=null;
+let totalCells=COLS*ROWS;
+let level=1;
+hiScore=parseInt(localStorage.getItem('ssnake_hi')||'0');
+document.getElementById('hiEl').textContent=hiScore;
+
+const AudioCtx2=window.AudioContext||window.webkitAudioContext;
+let ac2;
+function getAC(){if(!ac2)try{ac2=new AudioCtx2();}catch(e){}return ac2;}
+function beep(freq,type,dur,vol=0.25,delay=0){
+  if(muted)return;
+  try{
+    const a=getAC();if(!a)return;
+    const o=a.createOscillator(),g=a.createGain();
+    o.connect(g);g.connect(a.destination);
+    o.type=type;o.frequency.value=freq;
+    const t=a.currentTime+delay;
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(vol,t+0.01);
+    g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+    o.start(t);o.stop(t+dur+0.05);
+  }catch(e){}
+}
+function sfxEat(pts){
+  const f=300+pts*80;
+  beep(f,'sine',0.07,0.25);beep(f*1.5,'sine',0.07,0.2,0.07);
+}
+function sfxDie(){
+  beep(250,'sawtooth',0.12,0.4);beep(160,'sawtooth',0.12,0.4,0.14);beep(90,'sawtooth',0.2,0.5,0.28);
+}
+function sfxWin(){
+  [523,659,784,1047].forEach((f,i)=>beep(f,'sine',0.1,0.3,i*0.1));
+}
+function sfxStart(){
+  [440,550,660].forEach((f,i)=>beep(f,'sine',0.07,0.2,i*0.09));
+}
+function toggleMute(){
+  muted=!muted;
+  document.getElementById('muteBtn').textContent=muted?'🔇':'🔊';
+}
+
+function getInterval(){return Math.max(45,220-speedLevel*18);}
+
+function getLevel(sc){
+  if(sc<10)return 1;if(sc<25)return 2;if(sc<50)return 3;
+  if(sc<80)return 4;if(sc<120)return 5;return 6;
+}
+function getLevelLabel(l){
+  return['Rookie','Explorer','Hunter','Expert','Master','Legend'][l-1]||'Legend';
+}
+
+function pickFruit(){
+  if(fruitMode==='apple')return FRUITS[0];
+  if(fruitMode==='random')return FRUITS[Math.floor(Math.random()*FRUITS.length)];
+  const f=FRUITS[fruitIndex%FRUITS.length];fruitIndex++;return f;
+}
+
+function initGame(){
+  const cx=Math.floor(COLS/2),cy=Math.floor(ROWS/2);
+  snake=[{x:cx,y:cy},{x:cx-1,y:cy},{x:cx-2,y:cy}];
+  dir={x:1,y:0};nextDir={x:1,y:0};
+  apples=[];score=0;gameOver=false;level=1;
+  fruitIndex=0;
+  spawnApples();
+  updateTopUI();
+}
+
+function spawnApples(){
+  while(apples.length<fruitCount){
+    const p=randomEmpty();
+    if(p){p.fruit=pickFruit();apples.push(p);}else break;
+  }
+}
+
+function randomEmpty(){
+  for(let t=0;t<1000;t++){
+    const p={x:Math.floor(Math.random()*COLS),y:Math.floor(Math.random()*ROWS)};
+    if(!snake.some(s=>s.x===p.x&&s.y===p.y)&&!apples.some(a=>a.x===p.x&&a.y===p.y))return p;
+  }
+  return null;
+}
+
+function startGame(){
+  document.getElementById('overlay').classList.add('hidden');
+  if(gameOver||!snake)initGame();
+  if(!running){
+    running=true;sfxStart();
+    lastTime=performance.now();
+    loop(performance.now());
+  }
+}
+
+function resetGame(){
+  running=false;cancelAnimationFrame(animId);
+  initGame();
+  document.getElementById('overlay').classList.add('hidden');
+  draw();
+}
+
+function loop(ts){
+  animId=requestAnimationFrame(loop);
+  if(!running)return;
+  if(ts-lastTime<getInterval())return;
+  lastTime=ts;
+  tick();
+}
+
+function tick(){
+  aiMove();
+  dir={...nextDir};
+  const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+
+  if(head.x<0||head.x>=COLS||head.y<0||head.y>=ROWS){endGame('wall');return;}
+  if(snake.some(s=>s.x===head.x&&s.y===head.y)){endGame('tail');return;}
+
+  const maxLen=totalCells-fruitCount;
+  const ate=apples.findIndex(a=>a.x===head.x&&a.y===head.y);
+  if(ate>=0){
+    const f=apples[ate].fruit;
+    score+=f.pts;
+    if(score>hiScore){hiScore=score;localStorage.setItem('ssnake_hi',hiScore);}
+    apples.splice(ate,1);
+    snake.unshift(head);
+    sfxEat(f.pts);
+    showCombo(f.emoji,f.pts);
+    if(snake.length>=maxLen){endGame('win');return;}
+    spawnApples();
+  } else {
+    snake.unshift(head);snake.pop();
+  }
+  level=getLevel(score);
+  updateTopUI();
+  draw();
+}
+
+function endGame(reason){
+  running=false;gameOver=true;cancelAnimationFrame(animId);
+  if(reason==='win')sfxWin();else sfxDie();
+  draw();
+  const titles={wall:'💥 Wall Hit!',tail:'💀 Game Over!',win:'🏆 Max Length!'};
+  const msgs={
+    wall:`Crashed into the wall! Score: ${score}`,
+    tail:`Bit its own tail! Score: ${score}`,
+    win:`Incredible! Reached maximum length!`
+  };
+  const ov=document.getElementById('overlay');
+  ov.classList.remove('hidden');
+  ov.querySelector('h2').textContent=titles[reason];
+  ov.querySelector('p').textContent=msgs[reason];
+  const ss=document.getElementById('startStats');
+  ss.style.display='flex';
+  document.getElementById('ovScore').textContent=score;
+  document.getElementById('ovLen').textContent=snake.length;
+  document.getElementById('ovBest').textContent=hiScore;
+  ov.querySelector('.play-btn').textContent='▶ Play Again';
+}
+
+function showCombo(emoji,pts){
+  const el=document.getElementById('comboFlash');
+  el.textContent=`${emoji} +${pts}`;
+  el.classList.add('show');
+  clearTimeout(comboTimer);
+  comboTimer=setTimeout(()=>el.classList.remove('show'),700);
+}
+
+function updateTopUI(){
+  document.getElementById('scoreEl').textContent=score;
+  document.getElementById('hiEl').textContent=hiScore;
+  document.getElementById('lenEl').textContent=snake.length;
+  const maxLen=totalCells-fruitCount;
+  document.getElementById('progBar').style.width=Math.min(100,snake.length/maxLen*100)+'%';
+  document.getElementById('maxLabel').textContent='MAX: '+maxLen;
+  document.getElementById('levelLabel').textContent='Level '+level+' — '+getLevelLabel(level);
+  if(apples.length>0)document.getElementById('fruitIconTop').textContent=apples[0].fruit.emoji;
+}
+
+/* ===== AI: Flood-fill + Safety-first + Greedy ===== */
+function aiMove(){
+  const allDirs=[{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}];
+
+  const safe=allDirs.filter(d=>{
+    if(d.x===-dir.x&&d.y===-dir.y)return false;
+    const nx=snake[0].x+d.x,ny=snake[0].y+d.y;
+    if(nx<0||nx>=COLS||ny<0||ny>=ROWS)return false;
+    for(let i=0;i<snake.length;i++)if(snake[i].x===nx&&snake[i].y===ny)return false;
+    return true;
+  });
+
+  if(!safe.length)return;
+
+  const snakeSet=new Set(snake.map(s=>s.x+','+s.y));
+  const tailPos=snake[snake.length-1];
+
+  let best=null,bestScore=-Infinity;
+  for(const d of safe){
+    const nx=snake[0].x+d.x,ny=snake[0].y+d.y;
+    let s=0;
+
+    /* flood fill — survival weight */
+    const space=floodFill(nx,ny,snakeSet,120);
+    s+=space*3;
+
+    /* if space too small vs snake length, heavily penalize */
+    if(space<snake.length*0.7)s-=500;
+
+    /* distance to nearest fruit */
+    if(apples.length>0){
+      const near=apples.reduce((a,b)=>{
+        const da=Math.abs(a.x-nx)+Math.abs(a.y-ny);
+        const db=Math.abs(b.x-nx)+Math.abs(b.y-ny);
+        return da<db?a:b;
+      });
+      const dist=Math.abs(near.x-nx)+Math.abs(near.y-ny);
+      s+=(200-dist*4)*(space>snake.length?1:0.3);
+
+      /* bonus if can reach fruit safely */
+      if(canReachTail(nx,ny,near,snakeSet))s+=80;
+    }
+
+    /* keep access to tail — escape route */
+    const tailDist=Math.abs(tailPos.x-nx)+Math.abs(tailPos.y-ny);
+    s+=Math.max(0,40-tailDist)*0.5;
+
+    if(s>bestScore){bestScore=s;best=d;}
+  }
+  if(best)nextDir=best;
+}
+
+function floodFill(sx,sy,bodySet,limit){
+  const visited=new Set(),q=[{x:sx,y:sy}];
+  let count=0;
+  while(q.length&&count<limit){
+    const {x,y}=q.shift();
+    const k=x+','+y;
+    if(visited.has(k))continue;
+    visited.add(k);
+    if(bodySet.has(k))continue;
+    if(x<0||x>=COLS||y<0||y>=ROWS)continue;
+    count++;
+    q.push({x:x+1,y},{x:x-1,y},{x,y:y+1},{x,y:y-1});
+  }
+  return count;
+}
+
+function canReachTail(sx,sy,target,bodySet){
+  const visited=new Set();
+  const q=[{x:sx,y:sy}];
+  while(q.length){
+    const {x,y}=q.shift();
+    const k=x+','+y;
+    if(visited.has(k))continue;
+    visited.add(k);
+    if(bodySet.has(k))continue;
+    if(x<0||x>=COLS||y<0||y>=ROWS)continue;
+    if(x===target.x&&y===target.y)return true;
+    if(visited.size>80)break;
+    q.push({x:x+1,y},{x:x-1,y},{x,y:y+1},{x,y:y-1});
+  }
+  return false;
+}
+
+/* ===== DRAW ===== */
+const fruitCanvas=document.createElement('canvas');
+fruitCanvas.width=CELL;fruitCanvas.height=CELL;
+const fctx=fruitCanvas.getContext('2d');
+const fruitImgCache={};
+
+function getFruitCanvas(fruit){
+  if(fruitImgCache[fruit.emoji])return fruitImgCache[fruit.emoji];
+  const fc=document.createElement('canvas');fc.width=CELL;fc.height=CELL;
+  const fx=fc.getContext('2d');
+  fx.font=(CELL-2)+'px serif';fx.textAlign='center';fx.textBaseline='middle';
+  fx.fillText(fruit.emoji,CELL/2,CELL/2+1);
+  fruitImgCache[fruit.emoji]=fc;
+  return fc;
+}
+
+function draw(){
+  drawBg();
+  if(showGrid)drawGrid();
+  for(const a of apples)drawFruit(a);
+  drawSnake();
+}
+
+function drawBg(){
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    ctx.fillStyle=(c+r)%2===0?'#e8a03a':'#d4922e';
+    ctx.fillRect(c*CELL,r*CELL,CELL,CELL);
+  }
+}
+
+function drawGrid(){
+  ctx.strokeStyle='rgba(0,0,0,0.1)';ctx.lineWidth=0.5;
+  for(let c=0;c<=COLS;c++){ctx.beginPath();ctx.moveTo(c*CELL,0);ctx.lineTo(c*CELL,H);ctx.stroke();}
+  for(let r=0;r<=ROWS;r++){ctx.beginPath();ctx.moveTo(0,r*CELL);ctx.lineTo(W,r*CELL);ctx.stroke();}
+}
+
+function drawFruit(a){
+  const fc=getFruitCanvas(a.fruit);
+  ctx.drawImage(fc,a.x*CELL,a.y*CELL,CELL,CELL);
+}
+
+function drawSnake(){
+  const sc=SNAKE_COLORS[snakeColor];
+  for(let i=snake.length-1;i>=0;i--){
+    const s=snake[i],x=s.x*CELL,y=s.y*CELL;
+    const isHead=i===0;
+    ctx.fillStyle=isHead?sc.head:sc.body;
+    ctx.strokeStyle=sc.outline;ctx.lineWidth=1;
+    ctx.beginPath();
+    ctx.roundRect(x+1,y+1,CELL-2,CELL-2,isHead?7:4);
+    ctx.fill();ctx.stroke();
+
+    /* shine strip */
+    ctx.fillStyle='rgba(255,255,255,0.18)';
+    ctx.fillRect(x+3,y+3,CELL-10,3);
+
+    if(isHead){
+      const ex=x+CELL/2,ey=y+CELL/2;
+      const dx=dir.x,dy=dir.y;
+      [[dx*3+dy*4,dy*3+dx*4],[dx*3-dy*4,dy*3-dx*4]].forEach(([ox,oy])=>{
+        ctx.fillStyle='#fff';
+        ctx.beginPath();ctx.arc(ex+ox,ey+oy,3,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#1a1a4a';
+        ctx.beginPath();ctx.arc(ex+ox+dx*1.2,ey+oy+dy*1.2,1.5,0,Math.PI*2);ctx.fill();
+      });
+      /* tongue */
+      ctx.strokeStyle='#e03060';ctx.lineWidth=1.5;ctx.lineCap='round';
+      ctx.beginPath();
+      ctx.moveTo(ex+dx*8,ey+dy*8);
+      ctx.lineTo(ex+dx*11+dy*2,ey+dy*11+dx*2);
+      ctx.moveTo(ex+dx*8,ey+dy*8);
+      ctx.lineTo(ex+dx*11-dy*2,ey+dy*11-dx*2);
+      ctx.stroke();
+    }
+  }
+}
+
+/* ===== SETTINGS ===== */
+function openSettings(){document.getElementById('settingsPanel').classList.add('open');}
+function closeSettings(){document.getElementById('settingsPanel').classList.remove('open');}
+function openAbout(){document.getElementById('aboutPanel').classList.add('open');}
+function closeAbout(){document.getElementById('aboutPanel').classList.remove('open');}
+
+function updateSettings(){
+  fruitCount=+document.getElementById('sFruitCount').value;
+  speedLevel=+document.getElementById('sSpeed').value;
+  document.getElementById('sFruitVal').textContent=fruitCount;
+  document.getElementById('sSpeedVal').textContent=speedLevel;
+}
+
+document.getElementById('fruitModeGrid').addEventListener('click',e=>{
+  const opt=e.target.closest('.fruit-opt');if(!opt)return;
+  document.querySelectorAll('#fruitModeGrid .fruit-opt').forEach(o=>o.classList.remove('active'));
+  opt.classList.add('active');fruitMode=opt.dataset.mode;
+});
+
+document.getElementById('snakeColorGrid').addEventListener('click',e=>{
+  const opt=e.target.closest('.fruit-opt');if(!opt)return;
+  document.querySelectorAll('#snakeColorGrid .fruit-opt').forEach(o=>o.classList.remove('active'));
+  opt.classList.add('active');snakeColor=opt.dataset.color;
+});
+
+function toggleGrid(){
+  showGrid=!showGrid;
+  document.getElementById('gridToggle').classList.toggle('on',showGrid);
+}
+
+/* INIT */
+initGame();draw();
+</script>
+</body>
+</html>
